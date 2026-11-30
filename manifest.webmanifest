@@ -1,6 +1,7 @@
 {
-  "name": "متشابكة",
+  "name": "متشابكة — لعبة الكلمات العربية",
   "short_name": "متشابكة",
+  "description": "لعبة كلمات عربية لتكوين الكلمات واكتشاف معانيها",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -11,19 +12,22 @@
   "theme_color": "#123f4b",
   "icons": [
     {
-      "src": "./assets/icons/icon-180.png",
+      "src": "./icon-180.png",
       "sizes": "180x180",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "./assets/icons/icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "./assets/icons/icon-512.png",
+      "src": "./icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

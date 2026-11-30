@@ -1,1 +1,5 @@
-const CACHE="mutashabika-v2";const FILES=["./","./index.html","./css/style.css","./js/dictionary.js","./js/levels.js","./js/game.js","./js/app.js","./manifest.webmanifest"];self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(a=>Promise.all(a.filter(x=>x!==CACHE).map(x=>caches.delete(x))))));self.addEventListener("fetch",e=>{if(e.request.method==="GET")e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request)))});
+const CACHE = "mutashabika-v4-root-fixed-5";
+const FILES = ["./", "./index.html", "./style.css", "./manifest.webmanifest", "./dictionary.js", "./levels.js", "./game.js", "./app.js", "./icon-180.png", "./icon-192.png", "./icon-512.png"];
+self.addEventListener("install", event => { event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener("activate", event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())); });
+self.addEventListener("fetch", event => { if (event.request.method !== "GET") return; event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request))); });
