@@ -1,29 +1,27 @@
-
 {
-  "name": "متشابكة: لعبة الكلمات العربية",
+  "name": "متشابكة",
   "short_name": "متشابكة",
-  "description": "لعبة كلمات عربية لتكوين الكلمات وملء الشبكة",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#e6edf1",
-  "theme_color": "#1f5568",
+  "background_color": "#edf2f3",
+  "theme_color": "#123f4b",
   "icons": [
     {
-      "src": "./icon-180.png",
+      "src": "./assets/icons/icon-180.png",
       "sizes": "180x180",
       "type": "image/png"
     },
     {
-      "src": "./icon-192.png",
+      "src": "./assets/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./assets/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }
