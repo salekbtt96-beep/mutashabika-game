@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>متشابكة: لعبة الكلمات</title>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6edf1;--surface:#fff;--ink:#14212b;--muted:#5d7080;--tile:#1f5568;--tile-ink:#fff;--accent:#e0a21b;--line:#c4d1d9;--bad:#c0392b;--wheel:#14212b;--wheel-ink:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1620;--surface:#17222e;--ink:#e8eef2;--muted:#8fa3b2;--tile:#3b8aa3;--tile-ink:#06141b;--accent:#f0b73a;--line:#2b3b4a;--bad:#ff7b6b;--wheel:#e8eef2;--wheel-ink:#14212b}}
+:root[data-theme="dark"]{--bg:#0e1620;--surface:#17222e;--ink:#e8eef2;--muted:#8fa3b2;--tile:#3b8aa3;--tile-ink:#06141b;--accent:#f0b73a;--line:#2b3b4a;--bad:#ff7b6b;--wheel:#e8eef2;--wheel-ink:#14212b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Amiri',serif;font-size:18px}
+body{max-width:480px;margin:0 auto;padding:12px 14px 24px}
+header{display:flex;justify-content:space-between;align-items:center;font-family:'Reem Kufi',sans-serif}
+h1{font-size:26px;margin:0;font-weight:700}
+.stat{color:var(--muted);font-size:15px}
+.stat b{color:var(--ink)}
+nav{display:flex;gap:6px;margin:10px 0}
+nav button{flex:1;font:inherit;font-family:'Reem Kufi',sans-serif;padding:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#grid{display:grid;direction:rtl;gap:4px;justify-content:center;margin:14px auto}
+.c{width:var(--s);height:var(--s);border-radius:6px;display:grid;place-items:center;font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:calc(var(--s)*.55)}
+.c.e{background:var(--surface);border:2px solid var(--line)}
+.c.f{background:var(--tile);color:var(--tile-ink)}
+.c.n{animation:pop .3s}
+@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+#cur{min-height:52px;display:flex;justify-content:center;gap:6px;align-items:center;direction:rtl}
+#cur span{background:var(--accent);color:#14212b;font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:24px;min-width:40px;height:40px;border-radius:8px;display:grid;place-items:center}
+#cur.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(8px)}75%{transform:translateX(-8px)}}
+#msg{min-height:50px;text-align:center;font-size:17px;color:var(--muted);padding:0 6px}
+#msg b{color:var(--ink)}
+#wheel{position:relative;width:250px;height:250px;margin:6px auto;border-radius:50%;background:var(--surface);border:2px solid var(--line)}
+#wheel button{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:0;background:var(--wheel);color:var(--wheel-ink);font-family:'Reem Kufi',sans-serif;font-weight:700;font-size:26px;cursor:pointer;transition:transform .12s}
+#wheel button.u{opacity:.25;transform:scale(.85)}
+.row{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.row button,#next{font-family:'Reem Kufi',sans-serif;font-size:16px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+#ok{background:var(--tile);color:var(--tile-ink);border-color:var(--tile)}
+#next{display:none;margin:10px auto 0;background:var(--accent);color:#14212b;border:0;font-weight:700}
+#dict{display:none}
+#q{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+#list{margin-top:10px;max-height:60vh;overflow-y:auto}
+.w{padding:9px 4px;border-bottom:1px solid var(--line)}
+.w strong{font-family:'Reem Kufi',sans-serif;font-size:20px;margin-inline-end:8px}
+.w.got strong{color:var(--tile)}
+.w.got::after{content:" ✓";color:var(--accent);font-weight:700}
+.w span{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<meta name="theme-color" content="#1f5568">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="متشابكة">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+
+</head>
+<body>
+<header><h1>متشابكة</h1><div class="stat">المستوى <b id="lv">1</b> • النقاط <b id="sc">0</b></div></header>
+<nav role="tablist"><button role="tab" id="t1" aria-selected="true">اللعبة</button><button role="tab" id="t2" aria-selected="false">القاموس</button></nav>
+
+<main id="game">
+<div id="grid" aria-label="الشبكة"></div>
+<div id="msg">كوّن كلمات من الحروف لتملأ الشبكة</div>
+<div id="cur" aria-live="polite"></div>
+<div id="wheel"></div>
+<div class="row"><button id="ok">تأكيد</button><button id="bk">حذف</button><button id="sh">خلط</button><button id="hint">تلميح (٥-)</button></div>
+<button id="next">المستوى التالي</button>
+</main>
+
+<section id="dict">
+<input id="q" type="search" placeholder="ابحث في القاموس بالكلمة أو المعنى">
+<div id="list"></div>
+</section>
+
+<script>
+const D={
+"حمل":"رفع الشيء وحمله، أو ولد الخروف",
+"ملح":"مادة بيضاء تُضاف إلى الطعام",
+"لحم":"غذاء يؤخذ من جسم الحيوان",
+"حلم":"ما يراه النائم في نومه",
+"بحر":"مسطح مائي مالح واسع",
+"حبر":"سائل يُكتب به",
+"ربح":"ما يكسبه التاجر من تجارته",
+"عمل":"جهد أو مهنة يقوم بها الإنسان",
+"علم":"معرفة وإدراك للحقائق",
+"لمع":"أضاء وبرق",
+"كتاب":"أوراق مجموعة ومجلّدة فيها كلام مكتوب",
+"كتب":"خطّ بالقلم",
+"كبت":"قهر الشعور وضغطه",
+"تاب":"رجع عن الذنب",
+"جمال":"حسن المنظر والخَلق",
+"جمل":"حيوان صبور يعيش في الصحراء",
+"لجم":"أداة توضع في فم الفرس لقيادته",
+"ملعب":"مكان تُمارس فيه الألعاب الرياضية",
+"لعب":"لهو ومرح",
+"مكتبة":"مكان تُحفظ فيه الكتب وتُقرأ أو تُباع",
+"مكتب":"طاولة الكتابة، أو غرفة العمل",
+"مدرسة":"مكان يتعلّم فيه الطلاب",
+"مدرس":"معلّم يشرح الدروس",
+"درس":"حصة تعليمية، أو تعلّم شيء",
+"سدر":"شجر النبق",
+"رسم":"صورة تُخطّ بالقلم أو اللون"
+};
+const BASES=["حمل","بحر","كتاب","جمال","عمل","ملعب","مكتبة","مدرسة"];
+const $=id=>document.getElementById(id);
+let level=0,score=0,base,letters,words,cells,placed,revealed,found,bonus,sel;
+
+const canForm=(w,b)=>{const c={};for(const x of b)c[x]=(c[x]||0)+1;for(const x of w){if(!c[x])return false;c[x]--}return true};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function build(b){
+  const all=Object.keys(D).filter(w=>canForm(w,b));
+  let best=null;
+  for(let t=0;t<30;t++){
+    const ws=[b,...shuffle(all.filter(w=>w!==b))];
+    const cl={},pl=[];
+    const get=(r,c)=>cl[r+','+c];
+    const fits=(w,r,c,dr,dc)=>{
+      if(get(r-dr,c-dc)||get(r+dr*w.length,c+dc*w.length))return false;
+      let x=0;
+      for(let i=0;i<w.length;i++){
+        const y=r+dr*i,z=c+dc*i,g=get(y,z);
+        if(g){if(g!==w[i])return false;x++}
+        else if(get(y+dc,z+dr)||get(y-dc,z-dr))return false;
+      }
+      return x===1;
+    };
+    const put=(w,r,c,dr,dc)=>{for(let i=0;i<w.length;i++)cl[(r+dr*i)+','+(c+dc*i)]=w[i];pl.push({w,r,c,dr,dc})};
+    put(ws[0],0,0,0,1);
+    for(const w of ws.slice(1)){
+      if(pl.length>=6)break;
+      let ok=false;
+      for(const p of pl){
+        for(let i=0;i<p.w.length&&!ok;i++)for(let j=0;j<w.length&&!ok;j++){
+          if(p.w[i]!==w[j])continue;
+          const dr=p.dc?1:0,dc=p.dc?0:1;
+          const r=p.r+p.dr*i-dr*j,c=p.c+p.dc*i-dc*j;
+          if(fits(w,r,c,dr,dc)){put(w,r,c,dr,dc);ok=true}
+        }
+        if(ok)break;
+      }
+    }
+    if(!best||pl.length>best.pl.length)best={pl,cl};
+    if(pl.length>=Math.min(5,all.length))break;
+  }
+  return best;
+}
+
+function start(){
+  base=BASES[level%BASES.length];
+  const g=build(base);
+  placed=g.pl;cells=g.cl;revealed=new Set();found=new Set();bonus=new Set();sel=[];
+  letters=shuffle([...base]);
+  $('lv').textContent=level+1;$('sc').textContent=score;
+  $('next').style.display='none';
+  msg('كوّن كلمات من الحروف لتملأ الشبكة');
+  drawGrid();drawWheel();drawCur();drawDict();
+}
+
+function drawGrid(newKeys=[]){
+  const ks=Object.keys(cells).map(k=>k.split(',').map(Number));
+  const r0=Math.min(...ks.map(k=>k[0])),r1=Math.max(...ks.map(k=>k[0]));
+  const c0=Math.min(...ks.map(k=>k[1])),c1=Math.max(...ks.map(k=>k[1]));
+  const W=c1-c0+1,H=r1-r0+1;
+  const s=Math.min(52,Math.floor((Math.min(window.innerWidth,480)-40)/W)-4);
+  const gr=$('grid');
+  gr.style.setProperty('--s',s+'px');
+  gr.style.gridTemplateColumns=`repeat(${W},${s}px)`;
+  gr.innerHTML='';
+  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){
+    const k=r+','+c,d=document.createElement('div');
+    if(cells[k]){
+      const on=revealed.has(k);
+      d.className='c '+(on?'f':'e')+(newKeys.includes(k)?' n':'');
+      if(on)d.textContent=cells[k];
+    }
+    gr.appendChild(d);
+  }
+}
+
+function drawWheel(){
+  const w=$('wheel');w.innerHTML='';
+  const n=letters.length,R=88;
+  letters.forEach((ch,i)=>{
+    const a=-Math.PI/2+i*2*Math.PI/n;
+    const b=document.createElement('button');
+    b.textContent=ch;
+    b.style.left=(125+R*Math.cos(a))+'px';
+    b.style.top=(125+R*Math.sin(a))+'px';
+    if(sel.includes(i))b.className='u';
+    b.onclick=()=>{if(!sel.includes(i)){sel.push(i);drawWheel();drawCur()}};
+    w.appendChild(b);
+  });
+}
+function drawCur(){
+  const c=$('cur');c.innerHTML='';
+  sel.forEach(i=>{const s=document.createElement('span');s.textContent=letters[i];c.appendChild(s)});
+}
+function msg(t){$('msg').innerHTML=t}
+function wordMsg(w,pre){msg(`${pre?pre+' ':''}<b>${w}</b>: ${D[w]}`)}
+
+function revealWord(p,extra=[]){
+  const keys=[];
+  for(let i=0;i<p.w.length;i++){
+    const k=(p.r+p.dr*i)+','+(p.c+p.dc*i);
+    if(!revealed.has(k)){revealed.add(k);keys.push(k)}
+  }
+  return keys;
+}
+function checkDone(){
+  let newly=[];
+  placed.forEach(p=>{
+    if(found.has(p.w))return;
+    let all=true;
+    for(let i=0;i<p.w.length;i++)if(!revealed.has((p.r+p.dr*i)+','+(p.c+p.dc*i)))all=false;
+    if(all){found.add(p.w);newly.push(p.w);score+=10}
+  });
+  $('sc').textContent=score;
+  if(found.size===placed.length){
+    $('next').style.display='block';
+    msg('أحسنت! أكملت الشبكة');
+  }
+  drawDict();
+  return newly;
+}
+
+function submit(){
+  const w=sel.map(i=>letters[i]).join('');
+  sel=[];drawWheel();drawCur();
+  if(!w)return;
+  const p=placed.find(x=>x.w===w);
+  if(p&&!found.has(w)){
+    const ks=revealWord(p);drawGrid(ks);
+    checkDone();
+    if(found.size<placed.length)wordMsg(w,'صحيح!');
+    return;
+  }
+  if(found.has(w)||bonus.has(w)){wordMsg(w,'وجدتها من قبل.');return}
+  if(D[w]&&canForm(w,base)){
+    bonus.add(w);score+=5;$('sc').textContent=score;
+    wordMsg(w,'كلمة إضافية +٥!');drawDict();return;
+  }
+  const c=$('cur');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
+  msg('هذه الكلمة ليست في القاموس');
+}
+
+$('ok').onclick=submit;
+$('bk').onclick=()=>{sel.pop();drawWheel();drawCur()};
+$('sh').onclick=()=>{letters=shuffle(letters);sel=[];drawWheel();drawCur()};
+$('hint').onclick=()=>{
+  if(found.size===placed.length)return;
+  const open=Object.keys(cells).filter(k=>!revealed.has(k));
+  if(!open.length)return;
+  const k=open[Math.random()*open.length|0];
+  revealed.add(k);score=Math.max(0,score-5);
+  drawGrid([k]);checkDone();
+};
+$('next').onclick=()=>{level++;start()};
+
+function drawDict(){
+  const q=$('q').value.trim();
+  const l=$('list');l.innerHTML='';
+  const keys=Object.keys(D).filter(w=>!q||w.includes(q)||D[w].includes(q));
+  if(!keys.length){l.innerHTML='<div class="w"><span>لا توجد نتائج. جرّب كلمة أخرى.</span></div>';return}
+  keys.forEach(w=>{
+    const d=document.createElement('div');
+    d.className='w'+((found.has(w)||bonus.has(w))?' got':'');
+    d.innerHTML=`<strong>${w}</strong><span>${D[w]}</span>`;
+    l.appendChild(d);
+  });
+}
+$('q').oninput=drawDict;
+
+function tab(n){
+  $('game').style.display=n===1?'block':'none';
+  $('dict').style.display=n===2?'block':'none';
+  $('t1').setAttribute('aria-selected',n===1);
+  $('t2').setAttribute('aria-selected',n===2);
+}
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
+addEventListener('resize',()=>drawGrid());
+start();
+</script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch((error) => {
+      console.warn("تعذر تسجيل Service Worker:", error);
+    });
+  });
+}
+</script>
+
+</body>
+</html>
